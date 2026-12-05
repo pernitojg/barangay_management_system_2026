@@ -1,0 +1,17 @@
+import { useMemo, useState } from 'react';
+import { Printer, UsersRound, FileText, MessageSquareWarning, CalendarDays } from 'lucide-react';
+import { useData } from '../context/DataContext.jsx';
+import StatusBadge from '../components/ui/StatusBadge.jsx';
+export default function Reports() {
+  const { data } = useData(); const [from, setFrom] = useState(''); const [to, setTo] = useState('');
+  const filter = (item) => (!from || item.date >= from) && (!to || item.date <= to);
+  const requests = useMemo(() => data.documents.filter(filter), [data.documents, from, to]); const complaints = useMemo(() => data.complaints.filter(filter), [data.complaints, from, to]);
+  const print = () => window.print();
+  return <><div className="page-heading"><div><div className="eyebrow">DATA & INSIGHTS</div><h2>Reports</h2><p>Review barangay statistics and print a date-filtered summary.</p></div><button className="button button-primary" onClick={print}><Printer size={16} /> Print report</button></div>
+    <section className="panel report-filter"><div><CalendarDays size={18} /><div><b>Report period</b><small>Choose a date range for requests and complaints</small></div></div><label>From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label>To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label><button className="button button-quiet" onClick={() => { setFrom(''); setTo(''); }}>Clear filters</button></section>
+    <div className="report-stats"><ReportCard icon={UsersRound} title="Resident statistics" value={data.residents.length} caption="Total registered residents" /><ReportCard icon={FileText} title="Document requests" value={requests.length} caption={`${requests.filter((r) => r.status === 'Pending').length} pending in selected period`} /><ReportCard icon={MessageSquareWarning} title="Complaints" value={complaints.length} caption={`${complaints.filter((r) => r.status === 'Resolved').length} resolved in selected period`} /></div>
+    <section className="panel report-table"><div className="section-heading"><div><h3>Document request breakdown</h3><p>Requests within selected dates</p></div></div><div className="table-wrap"><table><thead><tr><th>Request no.</th><th>Resident</th><th>Document</th><th>Date</th><th>Status</th></tr></thead><tbody>{requests.map((r) => <tr key={r.id}><td>{r.requestNo}</td><td>{r.resident}</td><td>{r.type}</td><td>{r.date}</td><td><StatusBadge status={r.status} /></td></tr>)}</tbody></table>{!requests.length && <div className="empty-inline">No requests found for the selected period.</div>}</div></section>
+    <section className="panel report-table"><div className="section-heading"><div><h3>Complaint breakdown</h3><p>Complaints within selected dates</p></div></div><div className="table-wrap"><table><thead><tr><th>Subject</th><th>Complainant</th><th>Date filed</th><th>Status</th><th>Resolution</th></tr></thead><tbody>{complaints.map((r) => <tr key={r.id}><td>{r.subject}</td><td>{r.complainant}</td><td>{r.date}</td><td><StatusBadge status={r.status} /></td><td>{r.resolution || '—'}</td></tr>)}</tbody></table>{!complaints.length && <div className="empty-inline">No complaints found for the selected period.</div>}</div></section>
+  </>;
+}
+function ReportCard({ icon: Icon, title, value, caption }) { return <div className="report-card"><div><span className="report-icon"><Icon size={18} /></span><small>{title}</small></div><strong>{value}</strong><p>{caption}</p></div>; }

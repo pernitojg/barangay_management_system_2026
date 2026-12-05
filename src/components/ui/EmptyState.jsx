@@ -1,0 +1,1 @@
+export default function EmptyState({ icon: Icon, title, description }) { return <div className="empty-state"><div className="empty-icon">{Icon && <Icon size={23} />}</div><b>{title}</b><p>{description}</p></div>; }
